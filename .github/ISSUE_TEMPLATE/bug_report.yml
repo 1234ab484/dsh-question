@@ -1,0 +1,75 @@
+name: 缺陷报告 / Bug report
+description: "Report a reproducible problem with dsh-question. 请提供可复现的最小步骤。"
+title: "[Bug] "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索现有 issue。
+        Thanks for the report — please search existing issues first.
+
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      description: "Required. Paste the output of `dsh --version`, for example `0.2.2-rc.3`."
+      placeholder: "0.2.2-rc.3"
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 系统 / 浏览器
+      description: "OS, browser and version, or the desktop app build. Example: Windows 11 23H2 / Chrome 131."
+      placeholder: "Windows 11 / Chrome 131"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: 复现步骤
+      description: "Minimal, deterministic steps. Include the question payload or a screenshot if relevant."
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 期望行为
+      description: "What did you expect to happen?"
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: 实际行为
+      description: "What happened instead? Include console errors if any."
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断信息
+      description: "Open the DevTools console and copy `window.__DSH_QUESTION_DIAG__`, or copy `localStorage.getItem('dsh-question:diag')`. Remove tokens and personal data before pasting."
+      render: text
+    validations:
+      required: false
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: 截图（可选）
+      description: "Drag and drop screenshots or a short screen recording here. Optional."
+      placeholder: "Paste images here..."
+    validations:
+      required: false

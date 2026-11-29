@@ -1,0 +1,6 @@
+docs/
+test/
+dev/
+.github/
+*.tgz
+.tmp-*

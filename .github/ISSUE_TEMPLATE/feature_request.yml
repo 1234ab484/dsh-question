@@ -1,0 +1,42 @@
+name: 功能请求 / Feature request
+description: "Suggest a new option, interaction or integration for dsh-question."
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢建议！请先搜索现有 issue，并尽量描述真实使用场景，而不只是实现方式。
+        Thanks for the idea — please search existing issues, and describe the real scenario, not only the implementation.
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 需求场景
+      description: "What are you trying to do? Which DSH workflow or question card is involved?"
+      placeholder: "When I ... I want ... so that ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: 期望行为
+      description: "What should the plugin do? Feel free to sketch the interaction or configuration shape."
+      placeholder: "The card should ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: willing-to-pr
+    attributes:
+      label: 是否愿意提交 PR？
+      description: "Would you be willing to open a pull request for this?"
+      options:
+        - "愿意 / Yes"
+        - "可以，但需要指导 / Yes, with guidance"
+        - "暂不 / Not now"
+      default: 0
+    validations:
+      required: true
