@@ -1,0 +1,29 @@
+{
+  "note": "DOM hooks the client half relies on, verified against these DSH releases.",
+  "versions": {
+    "0.2.1-rc.3": [
+      "data-question-key",
+      "wnLwla_option",
+      "wnLwla_optionLabel",
+      "wnLwla_description",
+      "wnLwla_customRow",
+      "wnLwla_number",
+      "wnLwla_checkbox",
+      "wnLwla_footerActions",
+      "wnLwla_pager",
+      "wnLwla_progress"
+    ],
+    "0.2.2-rc.3": [
+      "data-question-key",
+      "wnLwla_option",
+      "wnLwla_optionLabel",
+      "wnLwla_description",
+      "wnLwla_customRow",
+      "wnLwla_number",
+      "wnLwla_checkbox",
+      "wnLwla_footerActions",
+      "wnLwla_pager",
+      "wnLwla_progress"
+    ]
+  }
+}

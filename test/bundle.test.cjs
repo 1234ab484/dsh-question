@@ -9,6 +9,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
 const bundle = fs.readFileSync(path.join(root, "lib/client.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "lib/dsh-question.css"), "utf8");
 const patch = fs.readFileSync(path.join(root, "cordis.patch.yml"), "utf8");
+const hooks = JSON.parse(fs.readFileSync(path.join(root, "test/fixtures/dsh-hooks.json"), "utf8"));
 
 test("package declares a web client half and a bundle patch", () => {
   assert.equal(pkg.type, "module");
@@ -21,13 +22,16 @@ test("bundle registers the CJS factory under the package name", () => {
   assert.match(bundle, /window\.__ModuleLoader__\.load\(/);
   assert.ok(bundle.includes('id: "' + pkg.name + '"'), "module id must equal the package name");
   assert.match(bundle, /module\.exports = \{ name: "[^"]+", inject: \[[^\]]*\], apply: apply \};/);
+  assert.ok(bundle.includes(JSON.stringify(pkg.version)), "bundle embeds the package version");
 });
 
 test("styles keep the question-card scope and the hover tooltip", () => {
   assert.ok(css.includes("[data-question-key]"), "selectors must stay scoped to the question card");
   assert.ok(css.includes("border-radius: 50%"), "single-select control must stay circular");
-  assert.ok(css.includes("-webkit-line-clamp: 2"), "option labels clamp to two lines");
+  assert.ok(css.includes("--dsh-tq-lines"), "line clamp is configurable");
   assert.ok(css.includes(".dsh-tq-tip"), "tooltip styles are part of the bundle");
+  assert.ok(css.includes("data-mode=\"sheet\""), "touch sheet styles exist");
+  assert.ok(css.includes(".dsh-tq-nav"), "multi-question navigator styles exist");
   assert.ok(css.includes("\u5176\u4ed6") || css.includes("其他"), "custom row renders the 其他 prefix");
 });
 
@@ -40,11 +44,48 @@ test("client half keeps the documented keyboard shortcuts", () => {
   assert.ok(css.includes('class*="_pager"'), "pager buttons are styled");
 });
 
-test("language prefix follows the DSH interface language", () => {
+test("language prefix covers zh / en / ja / ko and follows the interface language", () => {
   assert.ok(bundle.includes("otherPrefix"), "locale detection present");
   assert.ok(bundle.includes('"Other: "'), "English prefix present");
+  assert.ok(bundle.includes("\u305d\u306e\u4ed6"), "Japanese prefix present");
+  assert.ok(bundle.includes("\uae30\ud0c0"), "Korean prefix present");
   assert.ok(bundle.includes("--dsh-question-other-prefix"), "CSS variable wired");
   assert.ok(css.includes("var(--dsh-question-other-prefix"), "custom-row prefix uses the variable");
+});
+
+test("configuration and diagnostics API is shipped", () => {
+  assert.ok(bundle.includes("dshQuestion"), "window.dshQuestion facade present");
+  assert.ok(bundle.includes("__DSH_QUESTION_DIAG__"), "diagnostics sink present");
+  assert.ok(bundle.includes("dsh-question:config"), "config storage key present");
+  assert.ok(bundle.includes("data-dsh-tq-keep-numbers"), "keepNumbers switch wired");
+  assert.ok(bundle.includes("data-dsh-tq-motion"), "motion switch wired");
+});
+
+test("touch details and accessibility hooks are shipped", () => {
+  assert.ok(bundle.includes('"touchstart"'), "touch listener present");
+  assert.ok(bundle.includes("aria-describedby"), "tooltip is linked to the option");
+  assert.ok(bundle.includes("aria-hidden"), "tooltip is hidden from assistive tech when closed");
+  assert.ok(bundle.includes("prefers-reduced-motion"), "reduced motion respected");
+  assert.ok(bundle.includes("dsh-tq-nav"), "navigator element present");
+});
+
+test("every DSH DOM hook the plugin relies on is still referenced", () => {
+  for (const [version, tokens] of Object.entries(hooks.versions)) {
+    for (const token of tokens) {
+      const needle = token.startsWith("wnLwla_") ? "_" + token.slice("wnLwla_".length) : token;
+      assert.ok(
+        css.includes(needle) || bundle.includes(needle),
+        "missing DOM hook " + token + " (fixture " + version + ")"
+      );
+    }
+  }
+});
+
+test("bundle stays inside the size budget", () => {
+  const bundleBytes = Buffer.byteLength(bundle);
+  const cssBytes = Buffer.byteLength(css);
+  assert.ok(bundleBytes < 60 * 1024, "client.js " + bundleBytes + " bytes exceeds 60 KB");
+  assert.ok(cssBytes < 12 * 1024, "dsh-question.css " + cssBytes + " bytes exceeds 12 KB");
 });
 
 test("bundle patch inserts the loader entry", () => {

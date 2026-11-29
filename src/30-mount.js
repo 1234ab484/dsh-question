@@ -9,40 +9,87 @@
         }
       }
 
+      var cfg = readConfig();
       var disposers = [];
       var disposed = false;
       var tip = createTip();
       var styleTag = injectStyle();
       var currentButton = null;
       var visible = false;
+      var tipMode = "floating";
       var showTimer = 0;
+      var navTimer = 0;
+      var longPressTimer = 0;
+      var suppressClick = false;
+      var describedButton = null;
+      var checkedCards = typeof WeakSet === "function" ? new WeakSet() : null;
+      var nav = null;
 
       var mountRoot = document.body || document.documentElement;
+      tip.id = TIP_ID;
+      tip.setAttribute("aria-hidden", "true");
       mountRoot.appendChild(tip);
 
-      function syncOtherPrefix() {
+      applyConfig(cfg);
+      disposers.push(function () {
+        resetConfigVars();
+      });
+
+      function syncPrefix() {
         try {
-          document.documentElement.style.setProperty("--dsh-question-other-prefix", JSON.stringify(otherPrefix()));
+          document.documentElement.style.setProperty("--dsh-question-other-prefix", JSON.stringify(otherPrefix(cfg)));
         } catch (error) {
           /* non-browser environments: the CSS fallback still applies */
         }
       }
-      syncOtherPrefix();
+      syncPrefix();
+
       var languageObserver = null;
       if (typeof MutationObserver === "function") {
-        languageObserver = new MutationObserver(syncOtherPrefix);
+        languageObserver = new MutationObserver(function () {
+          syncPrefix();
+          scheduleNavigator();
+        });
         languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
       }
       disposers.push(function () {
         if (languageObserver !== null) languageObserver.disconnect();
         document.documentElement.style.removeProperty("--dsh-question-other-prefix");
       });
+
+      var motionQuery = null;
+      function onMotionChange() {
+        applyConfig(cfg);
+      }
+      try {
+        motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      } catch (error) {
+        motionQuery = null;
+      }
+      if (motionQuery !== null && typeof motionQuery.addEventListener === "function") {
+        motionQuery.addEventListener("change", onMotionChange);
+        disposers.push(function () {
+          motionQuery.removeEventListener("change", onMotionChange);
+        });
+      }
+
       disposers.push(function () {
         if (tip.parentNode !== null) tip.parentNode.removeChild(tip);
       });
       disposers.push(function () {
         if (styleTag.parentNode !== null) styleTag.parentNode.removeChild(styleTag);
       });
+
+      function clearDescribed() {
+        if (describedButton !== null) {
+          try {
+            describedButton.removeAttribute("aria-describedby");
+          } catch (error) {
+            /* ignore */
+          }
+          describedButton = null;
+        }
+      }
 
       function cancel() {
         if (showTimer !== 0) {
@@ -53,10 +100,38 @@
         if (visible) {
           visible = false;
           tip.setAttribute("data-show", "0");
+          tip.setAttribute("aria-hidden", "true");
+        }
+        clearDescribed();
+      }
+
+      function showTip(button, data, mode) {
+        renderTip(tip, data);
+        tip.setAttribute("data-mode", mode);
+        tipMode = mode;
+        if (mode === "floating") {
+          tip.style.left = "0px";
+          tip.style.top = "0px";
+          placeTip(tip, button);
+        } else {
+          tip.style.left = "";
+          tip.style.top = "";
+        }
+        visible = true;
+        tip.setAttribute("data-show", "1");
+        tip.setAttribute("aria-hidden", "false");
+        if (describedButton !== button) {
+          clearDescribed();
+          describedButton = button;
+          try {
+            button.setAttribute("aria-describedby", TIP_ID);
+          } catch (error) {
+            /* ignore */
+          }
         }
       }
 
-      function showFor(button, immediate) {
+      function showFor(button, immediate, mode) {
         if (disposed || button === currentButton) return;
         cancel();
         var data = readOption(button);
@@ -65,25 +140,32 @@
         var fire = function () {
           showTimer = 0;
           if (disposed || currentButton !== button || !button.isConnected) return;
-          renderTip(tip, data);
-          placeTip(tip, button);
-          visible = true;
-          tip.setAttribute("data-show", "1");
+          showTip(button, data, mode || (isCoarsePointer() ? "sheet" : "floating"));
         };
-        if (immediate) fire();
-        else showTimer = window.setTimeout(fire, SHOW_DELAY_MS);
+        var delay = immediate ? 0 : cfg.tooltipDelayMs;
+        if (delay <= 0) fire();
+        else showTimer = window.setTimeout(fire, delay);
+      }
+
+      function clearLongPress() {
+        if (longPressTimer !== 0) {
+          window.clearTimeout(longPressTimer);
+          longPressTimer = 0;
+        }
       }
 
       function onMouseOver(event) {
+        if (isCoarsePointer()) return;
         var button = closestOption(event.target);
         if (button === null) {
           if (currentButton !== null && !(event.relatedTarget && currentButton.contains(event.relatedTarget))) cancel();
           return;
         }
-        showFor(button, false);
+        showFor(button, false, "floating");
       }
 
       function onMouseOut(event) {
+        if (isCoarsePointer()) return;
         var button = closestOption(event.target);
         if (button === null) return;
         if (event.relatedTarget && button.contains(event.relatedTarget)) return;
@@ -91,42 +173,271 @@
       }
 
       function onFocusIn(event) {
+        if (isCoarsePointer()) return;
         var button = closestOption(event.target);
-        if (button !== null) showFor(button, true);
+        if (button !== null) showFor(button, true, "floating");
       }
 
       function onFocusOut(event) {
+        if (isCoarsePointer()) return;
         var button = closestOption(event.target);
         if (button !== null && button === currentButton) cancel();
       }
 
+      function onTouchStart(event) {
+        if (!cfg.touchDetails || event.touches.length !== 1) return;
+        var touch = event.touches[0];
+        var button = closestOption(event.target);
+        if (button === null) {
+          if (visible) cancel();
+          return;
+        }
+        var rect = button.getBoundingClientRect();
+        if (touch.clientX >= rect.right - 52) {
+          var data = readOption(button);
+          if (data !== null) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressClick = true;
+            showFor(button, true, "sheet");
+          }
+          return;
+        }
+        clearLongPress();
+        longPressTimer = window.setTimeout(function () {
+          longPressTimer = 0;
+          var info = readOption(button);
+          if (info !== null) {
+            suppressClick = true;
+            showFor(button, true, "sheet");
+          }
+        }, 450);
+      }
+
+      function onTouchMove() {
+        clearLongPress();
+      }
+
+      function onTouchEnd() {
+        clearLongPress();
+      }
+
       function onClick(event) {
-        if (closestOption(event.target) !== null) cancel();
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (visible && closestOption(event.target) !== null) cancel();
+      }
+
+      function onEscape(event) {
+        if (event.key !== "Escape" || !visible) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        cancel();
       }
 
       function onViewportChange() {
-        cancel();
+        if (visible && tipMode === "floating") cancel();
+        scheduleNavigator();
+      }
+
+      function navLabels() {
+        var raw = cfg.language !== "auto" ? cfg.language : "";
+        if (!raw) {
+          try {
+            raw = document.documentElement.getAttribute("lang") || "";
+          } catch (error) {
+            raw = "";
+          }
+        }
+        var norm = normalizeLanguage(raw);
+        if (norm === "zh") return { prev: "\u4e0a\u4e00\u9898", next: "\u4e0b\u4e00\u9898" };
+        if (norm === "ja") return { prev: "\u524d\u306e\u8cea\u554f", next: "\u6b21\u306e\u8cea\u554f" };
+        if (norm === "ko") return { prev: "\uc774\uc804 \uc9c8\ubb38", next: "\ub2e4\uc74c \uc9c8\ubb38" };
+        return { prev: "Previous question", next: "Next question" };
+      }
+
+      function ensureNav() {
+        if (nav !== null) return nav;
+        var el = document.createElement("div");
+        el.className = "dsh-tq-nav";
+        el.setAttribute("role", "group");
+        el.hidden = true;
+        var prev = document.createElement("button");
+        prev.type = "button";
+        prev.className = "dsh-tq-nav__prev";
+        prev.textContent = "\u2039";
+        var label = document.createElement("span");
+        label.className = "dsh-tq-nav__label";
+        var next = document.createElement("button");
+        next.type = "button";
+        next.className = "dsh-tq-nav__next";
+        next.textContent = "\u203a";
+        el.appendChild(prev);
+        el.appendChild(label);
+        el.appendChild(next);
+        (document.body || document.documentElement).appendChild(el);
+        prev.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var card = visibleQuestionCard();
+          if (card !== null) stepQuestion(card, -1);
+          scheduleNavigator();
+        });
+        next.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var card = visibleQuestionCard();
+          if (card !== null) stepQuestion(card, 1);
+          scheduleNavigator();
+        });
+        nav = { el: el, prev: prev, next: next, label: label };
+        disposers.push(function () {
+          if (el.parentNode !== null) el.parentNode.removeChild(el);
+        });
+        return nav;
+      }
+
+      function checkHooks(card) {
+        if (checkedCards !== null) {
+          if (checkedCards.has(card)) return;
+          checkedCards.add(card);
+        }
+        try {
+          if (card.querySelector('[class*="_optionLabel"]') === null) {
+            diag("warn", "optionLabel hook missing; the DSH question card DOM may have changed", VERSION);
+          }
+          if (card.querySelector('[class*="_customRow"]') === null) {
+            diag("info", "customRow hook missing", VERSION);
+          }
+        } catch (error) {
+          diag("warn", "compatibility probe failed", String(error));
+        }
+      }
+
+      function updateNavigator() {
+        navTimer = 0;
+        if (disposed) return;
+        var ui = ensureNav();
+        if (!cfg.navigator) {
+          ui.el.hidden = true;
+          return;
+        }
+        var card = visibleQuestionCard();
+        if (card === null) {
+          ui.el.hidden = true;
+          return;
+        }
+        var buttons = pagerButtonsOf(card);
+        if (buttons.length === 0) {
+          ui.el.hidden = true;
+          return;
+        }
+        var progress = card.querySelector('[class*="_progress"]');
+        var text = progress === null ? "" : String(progress.textContent || "").replace(/\s+/g, " ").trim();
+        var match = /(\d+)\s*\/\s*(\d+)/.exec(text);
+        if (match === null || Number(match[2]) <= 1) {
+          ui.el.hidden = true;
+          return;
+        }
+        var labels = navLabels();
+        ui.prev.setAttribute("aria-label", labels.prev);
+        ui.next.setAttribute("aria-label", labels.next);
+        ui.label.textContent = text;
+        ui.prev.disabled = buttons[0].disabled;
+        ui.next.disabled = buttons[buttons.length - 1].disabled;
+        ui.el.hidden = false;
+        var rect = card.getBoundingClientRect();
+        var width = ui.el.offsetWidth || 150;
+        var left = Math.min(Math.max(8, rect.right - width), window.innerWidth - width - 8);
+        var top = rect.top - 46;
+        if (top < 8) top = rect.top + 12;
+        ui.el.style.left = Math.round(left) + "px";
+        ui.el.style.top = Math.round(top) + "px";
+        checkHooks(card);
+      }
+
+      function scheduleNavigator() {
+        if (disposed || navTimer !== 0) return;
+        navTimer = window.setTimeout(updateNavigator, 150);
       }
 
       document.addEventListener("mouseover", onMouseOver, true);
       document.addEventListener("mouseout", onMouseOut, true);
       document.addEventListener("focusin", onFocusIn, true);
       document.addEventListener("focusout", onFocusOut, true);
+      document.addEventListener("touchstart", onTouchStart, { capture: true, passive: false });
+      document.addEventListener("touchmove", onTouchMove, { capture: true, passive: true });
+      document.addEventListener("touchend", onTouchEnd, { capture: true, passive: true });
       document.addEventListener("click", onClick, true);
+      document.addEventListener("keydown", onEscape, true);
       document.addEventListener("scroll", onViewportChange, true);
       window.addEventListener("resize", onViewportChange, true);
 
-      disposers.push(installKeyboard());
+      var bodyObserver = null;
+      if (typeof MutationObserver === "function") {
+        bodyObserver = new MutationObserver(scheduleNavigator);
+        bodyObserver.observe(document.body || document.documentElement, { childList: true, subtree: true });
+      }
 
+      disposers.push(installKeyboard());
       disposers.push(function () {
+        if (bodyObserver !== null) bodyObserver.disconnect();
         document.removeEventListener("mouseover", onMouseOver, true);
         document.removeEventListener("mouseout", onMouseOut, true);
         document.removeEventListener("focusin", onFocusIn, true);
         document.removeEventListener("focusout", onFocusOut, true);
+        document.removeEventListener("touchstart", onTouchStart, true);
+        document.removeEventListener("touchmove", onTouchMove, true);
+        document.removeEventListener("touchend", onTouchEnd, true);
         document.removeEventListener("click", onClick, true);
+        document.removeEventListener("keydown", onEscape, true);
         document.removeEventListener("scroll", onViewportChange, true);
         window.removeEventListener("resize", onViewportChange, true);
+        if (navTimer !== 0) window.clearTimeout(navTimer);
+        clearLongPress();
       });
+
+      function configure(patch) {
+        cfg = saveConfig(patch);
+        applyConfig(cfg);
+        syncPrefix();
+        scheduleNavigator();
+        return cfg;
+      }
+
+      function resetConfig() {
+        try {
+          window.localStorage.removeItem(CONFIG_KEY);
+        } catch (error) {
+          /* ignore */
+        }
+        cfg = readConfig();
+        applyConfig(cfg);
+        syncPrefix();
+        scheduleNavigator();
+        return cfg;
+      }
+
+      var api = {
+        version: VERSION,
+        getConfig: function () {
+          return cfg;
+        },
+        configure: configure,
+        reset: resetConfig,
+        diag: function () {
+          return (window[DIAG_WINDOW] || []).slice();
+        }
+      };
+      try {
+        window.dshQuestion = api;
+      } catch (error) {
+        /* ignore */
+      }
 
       function dispose() {
         if (disposed) return;
@@ -140,6 +451,11 @@
           }
         }
         disposers.length = 0;
+        try {
+          if (window.dshQuestion === api) delete window.dshQuestion;
+        } catch (error) {
+          /* ignore */
+        }
         if (window[GLOBAL_KEY] && window[GLOBAL_KEY].dispose === dispose) delete window[GLOBAL_KEY];
       }
 
@@ -147,10 +463,11 @@
         try {
           ctx.effect(function () {
             return dispose;
-          }, "dsh-question: hover tooltip");
+          }, "dsh-question: question card enhancement");
         } catch (error) {
           /* older client runners: the window guard still keeps HMR idempotent */
         }
       }
       window[GLOBAL_KEY] = { dispose: dispose };
+      scheduleNavigator();
     }

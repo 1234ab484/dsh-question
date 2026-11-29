@@ -21,7 +21,7 @@
 [data-question-key] button[role="checkbox"] [class*="_optionLabel"] {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: var(--dsh-tq-lines, 2);
   overflow: hidden;
   text-overflow: ellipsis;
   overflow-wrap: anywhere;
@@ -88,7 +88,7 @@
   position: fixed;
   z-index: 2147483000;
   box-sizing: border-box;
-  max-width: min(392px, calc(100vw - 24px));
+  max-width: min(var(--dsh-tq-max-width, 392px), calc(100vw - 24px));
   padding: 10px 12px;
   border-radius: 12px;
   border: 1px solid var(--dsw-alias-border-l2-darkmode-thin, var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.12)));
@@ -151,4 +151,104 @@
   color: var(--dsw-alias-label-secondary, #9d9d9d);
   font-variant-numeric: tabular-nums;
   font-size: 13px;
+}
+
+/* ⑥ 触屏：详情改为底部卡片，点击行尾 ⓘ 或长按选项打开。 */
+.dsh-tq-tip[data-mode="sheet"] {
+  left: 16px;
+  right: 16px;
+  top: auto;
+  bottom: 24px;
+  max-width: none;
+  padding: 16px 18px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 22px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dsh-tq-tip[data-mode="sheet"] .dsh-tq-tip__title {
+  font-size: 14px;
+}
+
+.dsh-tq-tip[data-mode="sheet"] .dsh-tq-tip__body {
+  color: var(--dsw-alias-label-primary, #e8e8e8);
+}
+
+/* ⑦ 多题导航浮层：卡片右上角，可直接点击切题。 */
+.dsh-tq-nav {
+  position: fixed;
+  z-index: 2147482999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));
+  background: var(--dsw-specific-input-major, #212121);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  color: var(--dsw-alias-label-secondary, #9aa6b5);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+}
+
+.dsh-tq-nav[hidden] {
+  display: none !important;
+}
+
+.dsh-tq-nav button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--dsw-alias-border-l2, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #e8e8e8);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.dsh-tq-nav button:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+.dsh-tq-nav button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ⑧ 保留自定义行的序号图标（配置项 keepNumbers）。 */
+html[data-dsh-tq-keep-numbers="1"] [data-question-key] [class*="_customRow"] > [class*="_number"] {
+  display: grid !important;
+}
+
+html[data-dsh-tq-keep-numbers="1"] [data-question-key] [class*="_customRow"]::before {
+  content: none !important;
+}
+
+/* ⑨ 动效开关：配置 motion=false 或系统 prefers-reduced-motion 时关闭过渡。 */
+html[data-dsh-tq-motion="0"] .dsh-tq-tip,
+html[data-dsh-tq-motion="0"] [data-question-key] [class*="_option"],
+html[data-dsh-tq-motion="0"] [data-question-key] [class*="_pager"] button {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dsh-tq-tip,
+  [data-question-key] [class*="_option"],
+  [data-question-key] [class*="_pager"] button {
+    transition: none !important;
+  }
+}
+
+@media print {
+  .dsh-tq-nav,
+  .dsh-tq-tip {
+    display: none !important;
+  }
 }
