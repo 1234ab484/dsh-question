@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -31,6 +32,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Verify npm token
+        if: env.NODE_AUTH_TOKEN != ''
+        run: npm whoami
 
       - name: Check
         run: npm run check
