@@ -16,6 +16,11 @@
   display: none !important;
 }
 
+/* ①-b DSH 0.3+ 原生「展开说明」按钮：说明已被本插件收进浮层，隐藏它避免出现一个失效按钮。 */
+[data-question-key] [class*="_optionRow"] [class*="_descriptionToggle"] {
+  display: none !important;
+}
+
 /* ② 选项重点最多两行，超出用省略号。 */
 [data-question-key] button[role="radio"] [class*="_optionLabel"],
 [data-question-key] button[role="checkbox"] [class*="_optionLabel"] {

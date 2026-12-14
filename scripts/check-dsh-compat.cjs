@@ -16,7 +16,9 @@ const REQUIRED = [
   "checkbox",
   "footerActions",
   "pager",
-  "progress"
+  "progress",
+  "optionRow",
+  "descriptionToggle"
 ];
 
 function parseAsar(file) {

@@ -69,6 +69,27 @@ test("touch details and accessibility hooks are shipped", () => {
   assert.ok(bundle.includes("dsh-tq-nav"), "navigator element present");
 });
 
+test("DSH 0.3 option rows hide the native expand toggle and preserve native aria-describedby", () => {
+  assert.ok(
+    css.includes('[data-question-key] [class*="_optionRow"] [class*="_descriptionToggle"]'),
+    "native description expand button is hidden inside option rows"
+  );
+  assert.ok(bundle.includes('[data-option-description]'), "description is located by its semantic data hook");
+  assert.ok(
+    bundle.includes('describedPrev = button.getAttribute("aria-describedby")'),
+    "the native aria-describedby is captured before the tooltip overrides it"
+  );
+  assert.ok(
+    bundle.includes('describedButton.setAttribute("aria-describedby", describedPrev)'),
+    "the native aria-describedby is restored when the tooltip hides"
+  );
+});
+
+test("manifest declares the DSH ranges this release was checked against", () => {
+  assert.match(pkg.engines.dsh || "", /\^0\.3\.0-rc\.2/);
+  assert.match(pkg.engines.dsh || "", /\^0\.2\.2-rc\.3/);
+});
+
 test("every DSH DOM hook the plugin relies on is still referenced", () => {
   for (const [version, tokens] of Object.entries(hooks.versions)) {
     for (const token of tokens) {

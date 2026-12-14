@@ -24,6 +24,21 @@
       "wnLwla_footerActions",
       "wnLwla_pager",
       "wnLwla_progress"
+    ],
+    "0.3.0-rc.2": [
+      "data-question-key",
+      "data-option-description",
+      "wnLwla_option",
+      "wnLwla_optionRow",
+      "wnLwla_optionLabel",
+      "wnLwla_description",
+      "wnLwla_descriptionToggle",
+      "wnLwla_customRow",
+      "wnLwla_number",
+      "wnLwla_checkbox",
+      "wnLwla_footerActions",
+      "wnLwla_pager",
+      "wnLwla_progress"
     ]
   }
 }

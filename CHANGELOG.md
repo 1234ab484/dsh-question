@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
+### 适配 DeepSeek Harness 0.3
+- **0.3.0-rc.2 问题卡片结构**：选项外面新增了 `optionRow` 容器，并自带一个「展开说明」按钮（`descriptionToggle`）。插件现在会隐藏这个原生按钮——说明仍由悬停/长按浮层展示，避免出现一个点了没反应的控件。
+- **保留原生无障碍关联**：0.3 的选项按钮自带 `aria-describedby`；浮窗打开时临时替换，关闭时恢复原值，不再把 DSH 的原生说明关联删掉。
+- **读取说明更稳健**：优先使用 `data-option-description` 定位说明元素，0.2 继续回退到原有 class 钩子。
+- **版本声明**：`engines.dsh` 覆盖 `0.2.1-rc.3`、`0.2.2-rc.3` 与 `0.3.0-rc.2`；兼容检查脚本和 DOM 夹具加入 0.3 的新钩子（`optionRow`、`descriptionToggle`、`data-option-description`），测试新增 0.3 回归用例。
+- 兼容检查：`npm run check:dsh` 对当前安装的 DSH `0.3.0-rc.2` 返回 OK（11 个钩子）。
+
 ## [0.2.0] - 2026-11-30
 
 ### Added 新增
@@ -48,7 +57,8 @@
 
 - 首个版本：选项只显示重点、悬停查看详情、自定义「其他」答案、键盘快捷键、单选圆钮与多选方框。
 
-[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/1234ab484/dsh-question/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/1234ab484/dsh-question/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/1234ab484/dsh-question/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/1234ab484/dsh-question/compare/v0.1.1...v0.1.2

@@ -2,7 +2,7 @@
     function readOption(button) {
       var spans = button.querySelectorAll("span");
       var labelEl = null;
-      var descEl = null;
+      var descEl = button.querySelector("[data-option-description]");
       for (var i = 0; i < spans.length; i += 1) {
         var span = spans[i];
         if (labelEl === null && hasToken(span, "optionLabel")) {

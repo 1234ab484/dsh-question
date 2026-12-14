@@ -22,6 +22,7 @@
       var longPressTimer = 0;
       var suppressClick = false;
       var describedButton = null;
+      var describedPrev = null;
       var checkedCards = typeof WeakSet === "function" ? new WeakSet() : null;
       var nav = null;
 
@@ -83,11 +84,16 @@
       function clearDescribed() {
         if (describedButton !== null) {
           try {
-            describedButton.removeAttribute("aria-describedby");
+            if (describedPrev === null) {
+              describedButton.removeAttribute("aria-describedby");
+            } else {
+              describedButton.setAttribute("aria-describedby", describedPrev);
+            }
           } catch (error) {
             /* ignore */
           }
           describedButton = null;
+          describedPrev = null;
         }
       }
 
@@ -124,6 +130,7 @@
           clearDescribed();
           describedButton = button;
           try {
+            describedPrev = button.getAttribute("aria-describedby");
             button.setAttribute("aria-describedby", TIP_ID);
           } catch (error) {
             /* ignore */

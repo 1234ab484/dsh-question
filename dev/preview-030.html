@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>dsh-question 0.3 DOM check</title>
+<style>
+body{margin:0;background:#161616;color:#e8e8e8;font:14px/1.5 system-ui,sans-serif}
+.wnLwla_frame{padding:24px}.wnLwla_card{max-width:720px;border-radius:16px;background:#232323;padding:16px}
+.wnLwla_optionRow{position:relative;border:1px solid transparent;border-radius:8px}
+.wnLwla_option{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:40px;padding:8px 12px 8px 8px;border:0;background:none;color:inherit;text-align:left}
+.wnLwla_number{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;background:#3a3a3a;border-radius:4px;font-size:11px}
+.wnLwla_optionCopy{flex:1;min-width:0}.wnLwla_optionLine{display:flex;flex-wrap:wrap;gap:2px 6px}
+.wnLwla_optionLabel{font-size:14px;font-weight:500;line-height:24px}
+.wnLwla_description{display:block;color:#9d9d9d;font-size:13px;line-height:20px}
+.wnLwla_badge{padding:0 4px;border-radius:4px;font-size:11px;background:#333}
+.wnLwla_descriptionToggle{position:absolute;bottom:6px;right:8px}
+</style></head><body><div class="page"><div class="wnLwla_frame" data-question-key="q-030"><section class="wnLwla_card">
+<header><h2 class="wnLwla_title">数据库选型</h2></header>
+<div class="wnLwla_options">
+<div class="wnLwla_optionRow" data-option-row><button type="button" class="wnLwla_option" role="radio" aria-checked="false" aria-label="SQLite 本地文件" aria-describedby="desc-0"><span class="wnLwla_number">1</span><span class="wnLwla_optionCopy"><span class="wnLwla_optionLine"><span class="wnLwla_optionLabel">SQLite 本地文件，零依赖开箱即用</span></span><span id="desc-0" class="wnLwla_description" data-option-description>适合单机桌面应用：不需要额外服务，数据就在本地文件里。</span></span></button><button type="button" class="wnLwla_iconButton wnLwla_copyToggle wnLwla_descriptionToggle" aria-label="展开说明" aria-expanded="false" aria-controls="desc-0">v</button></div>
+<div class="wnLwla_optionRow" data-option-row><button type="button" class="wnLwla_option" role="radio" aria-checked="false" aria-label="PostgreSQL 服务端数据库" aria-describedby="desc-1"><span class="wnLwla_number">2</span><span class="wnLwla_optionCopy"><span class="wnLwla_optionLine"><span class="wnLwla_optionLabel">PostgreSQL 服务端数据库</span><span class="wnLwla_badge">推荐</span></span><span id="desc-1" class="wnLwla_description" data-option-description>团队协作、需要事务与复杂查询时最稳。</span></span></button><button type="button" class="wnLwla_iconButton wnLwla_copyToggle wnLwla_descriptionToggle" aria-label="展开说明" aria-expanded="false" aria-controls="desc-1">v</button></div>
+<div class="wnLwla_customRow"><span class="wnLwla_number">3</span><div class="wnLwla_field"><textarea class="wnLwla_fieldInput" placeholder="输入你的答案"></textarea></div></div>
+</div><footer class="wnLwla_footer"><span class="wnLwla_progress">1 / 1</span><span class="wnLwla_footerActions"><button type="button">提交</button></span></footer>
+</section></div></div><pre id="result">PENDING</pre>
+<script>window.__ModuleLoader__={load:function(row){window.__row=row;}};</script>
+<script src="../lib/client.js"></script>
+<script>
+window.addEventListener("load", function(){
+  var mod = window.__row.factory(function(id){throw new Error("no module: "+id);});
+  mod.apply({});
+  var btn = document.querySelector("button.wnLwla_option");
+  var toggle = document.querySelector(".wnLwla_descriptionToggle");
+  var desc = document.querySelector("[data-option-description]");
+  var during = "", after = "";
+  btn.dispatchEvent(new MouseEvent("mouseover", {bubbles:true}));
+  setTimeout(function(){
+    during = btn.getAttribute("aria-describedby") || "";
+    var tip = document.querySelector(".dsh-tq-tip");
+    var res = {
+      toggleDisplay: getComputedStyle(toggle).display,
+      descDisplay: getComputedStyle(desc).display,
+      tipShown: tip ? tip.getAttribute("data-show") : "no-tip",
+      tipBody: tip && tip.querySelector(".dsh-tq-tip__body") ? tip.querySelector(".dsh-tq-tip__body").textContent : "",
+      duringDescribedby: during,
+      radioCircle: getComputedStyle(btn.querySelector(".wnLwla_number")).borderRadius
+    };
+    btn.dispatchEvent(new MouseEvent("mouseout", {bubbles:true}));
+    setTimeout(function(){
+      res.afterDescribedby = btn.getAttribute("aria-describedby") || "";
+      document.getElementById("result").textContent = "RESULT=" + JSON.stringify(res);
+    }, 300);
+  }, 400);
+});
+</script></body></html>
