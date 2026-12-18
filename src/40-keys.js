@@ -28,6 +28,15 @@
       return pager.querySelectorAll("button");
     }
 
+    /** Current question position from the footer progress label; 1 / 1 when absent. */
+    function questionProgressOf(card) {
+      var progress = card.querySelector('[class*="_progress"]');
+      var text = progress === null ? "" : String(progress.textContent || "");
+      var match = /(\d+)\s*\/\s*(\d+)/.exec(text);
+      if (match === null) return { index: 1, total: 1 };
+      return { index: Number(match[1]), total: Number(match[2]) };
+    }
+
     /** Move one question backward (-1) or forward (1) through the card's own pager. */
     function stepQuestion(card, delta) {
       var buttons = pagerButtonsOf(card);

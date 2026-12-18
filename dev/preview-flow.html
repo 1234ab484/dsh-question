@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>dsh-question flow behavior check</title>
+<style>
+body{margin:0;background:#161616;color:#e8e8e8;font:14px/1.5 system-ui,sans-serif}
+.page{padding:24px}.wnLwla_frame{max-width:720px}.wnLwla_card{border-radius:16px;background:#232323;padding:16px}
+.wnLwla_header{padding:4px 8px 8px}.wnLwla_title{margin:0;font-size:16px}
+.wnLwla_options{display:flex;flex-direction:column;gap:1px;padding:4px 0}
+.wnLwla_optionRow{position:relative;border:1px solid transparent;border-radius:8px}
+.wnLwla_option{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:40px;padding:8px 12px 8px 8px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.wnLwla_number{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;background:#3a3a3a;border-radius:4px;font-size:11px}
+.wnLwla_checkbox{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;margin-top:2px}
+.wnLwla_checkbox::before{content:"";width:14px;height:14px;border:1px solid #888;border-radius:4px}
+.wnLwla_checkboxChecked::before{background:#4f8cff;border-color:#4f8cff}
+.wnLwla_optionCopy{flex:1;min-width:0}.wnLwla_optionLine{display:flex;flex-wrap:wrap;gap:2px 6px}
+.wnLwla_optionLabel{font-size:14px;font-weight:500;line-height:24px}
+.wnLwla_badge{padding:0 4px;border-radius:4px;font-size:11px;background:#333;color:#9fb6ff}
+.wnLwla_customRow{display:flex;align-items:flex-start;gap:8px;min-height:40px;padding:8px 12px 8px 8px}
+.wnLwla_field{flex:1}.wnLwla_fieldInput{width:100%;box-sizing:border-box;background:#1b1b1b;color:inherit;border:1px solid #444;border-radius:6px;padding:6px 8px;font:inherit}
+.wnLwla_footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px}
+.wnLwla_pager{display:flex;align-items:center;gap:6px}.wnLwla_pager button{width:26px;height:26px;border-radius:50%;border:1px solid #444;background:none;color:#ccc}
+.wnLwla_footerActions{display:flex;gap:8px}.wnLwla_footerActions button{padding:6px 12px;border-radius:8px;border:1px solid #555;background:#2b2b2b;color:#eee}
+#result{white-space:pre-wrap;margin:16px 0;padding:12px;background:#101010;border:1px solid #333}
+</style></head><body>
+<div class="page"><div id="host"></div></div><pre id="result">PENDING</pre>
+<script>window.__ModuleLoader__={load:function(row){window.__row=row;}};</script>
+<script src="../lib/client.js"></script>
+<script>
+var host = document.getElementById("host");
+var state = null, root = null;
+function stripRecommended(label) { return label.replace(/\s*[\(（](?:recommended|推荐)[\)）]\s*$/i, ""); }
+function isRecommended(option) { return /[\(（](?:recommended|推荐)[\)）]\s*$/i.test(option.label); }
+function answered(d) { return d.selected.length > 0 || d.custom.trim() !== ""; }
+function build(questions, key) {
+  state = { qs: questions, index: 0, drafts: questions.map(function (q) {
+    var marked = q.options.filter(isRecommended).map(function (o) { return o.label; });
+    if (q.multiSelect !== true) marked = marked.slice(0, 1);
+    return { selected: marked, custom: "" };
+  }), submitted: 0, submissions: [] };
+  if (root && root.parentNode) root.parentNode.removeChild(root);
+  root = document.createElement("div");
+  root.className = "wnLwla_frame";
+  root.setAttribute("data-question-key", key || "mock-flow");
+  host.appendChild(root);
+  render();
+}
+function render() {
+  var q = state.qs[state.index];
+  var draft = state.drafts[state.index];
+  var single = q.multiSelect !== true;
+  var last = state.index === state.qs.length - 1;
+  var rows = q.options.map(function (o, i) {
+    var checked = draft.selected.indexOf(o.label) !== -1;
+    var display = stripRecommended(o.label);
+    var control = single
+      ? "<span class=\"wnLwla_number\">" + (i + 1) + "</span>"
+      : "<span class=\"wnLwla_checkbox" + (checked ? " wnLwla_checkboxChecked" : "") + "\"></span>";
+    return "<div class=\"wnLwla_optionRow\" data-option-row>" +
+      "<button type=\"button\" class=\"wnLwla_option\" role=\"" + (single ? "radio" : "checkbox") + "\" aria-checked=\"" + checked + "\" aria-label=\"" + display + "\">" +
+      control + "<span class=\"wnLwla_optionCopy\"><span class=\"wnLwla_optionLine\"><span class=\"wnLwla_optionLabel\">" + display + "</span>" +
+      (isRecommended(o) ? "<span class=\"wnLwla_badge\">推荐</span>" : "") +
+      "</span>" + (o.description ? "<span class=\"wnLwla_description\">" + o.description + "</span>" : "") + "</span></button></div>";
+  }).join("");
+  root.innerHTML = "<section class=\"wnLwla_card\"><header class=\"wnLwla_header\"><h2 class=\"wnLwla_title\">" + (q.title || "测试问题") + "</h2></header>" +
+    "<div class=\"wnLwla_options\" role=\"" + (single ? "radiogroup" : "group") + "\">" + rows +
+    "<div class=\"wnLwla_customRow\"><span class=\"wnLwla_number\">✎</span><div class=\"wnLwla_field\"><textarea class=\"wnLwla_fieldInput\" rows=\"1\" placeholder=\"输入你的答案\">" + draft.custom.replace(/</g, "&lt;") + "</textarea></div></div></div>" +
+    "<footer class=\"wnLwla_footer\"><div class=\"wnLwla_pager\"><button type=\"button\" aria-label=\"prev\"" + (state.index === 0 ? " disabled" : "") + ">‹</button><span class=\"wnLwla_progress\">" + (state.index + 1) + " / " + state.qs.length + "</span><button type=\"button\" aria-label=\"next\"" + (last ? " disabled" : "") + ">›</button></div>" +
+    "<div class=\"wnLwla_footerActions\"><button type=\"button\" class=\"skip\">跳过</button><button type=\"button\" class=\"primary\"" + (!answered(draft) ? " disabled" : "") + ">" + (last ? "提交" : "下一题") + "</button></div></footer></section>";
+  root.querySelectorAll("button.wnLwla_option").forEach(function (button, i) {
+    button.addEventListener("click", function () { choose(q, q.options[i].label); });
+  });
+  root.querySelectorAll(".wnLwla_pager button")[0].addEventListener("click", function () { if (state.index > 0) { state.index -= 1; render(); } });
+  root.querySelectorAll(".wnLwla_pager button")[1].addEventListener("click", function () { if (state.index < state.qs.length - 1) { state.index += 1; render(); } });
+  root.querySelector("button.primary").addEventListener("click", function () { primary(); });
+  var ta = root.querySelector("textarea");
+  ta.addEventListener("input", function () {
+    draft.custom = ta.value;
+    if (single) draft.selected = [];
+    syncPrimary();
+  });
+  ta.addEventListener("keydown", function (event) {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    if (!answered(draft)) return;
+    if (state.index < state.qs.length - 1) { state.index += 1; render(); } else { submit(); }
+  });
+}
+function syncPrimary() {
+  var button = root && root.querySelector("button.primary");
+  if (button) button.disabled = !answered(state.drafts[state.index]);
+}
+function choose(q, label) {
+  var draft = state.drafts[state.index];
+  if (q.multiSelect === true) {
+    var i = draft.selected.indexOf(label);
+    if (i === -1) draft.selected.push(label); else draft.selected.splice(i, 1);
+    draft.custom = "";
+    render();
+    return;
+  }
+  draft.selected = [label];
+  draft.custom = "";
+  if (state.index < state.qs.length - 1) { state.index += 1; render(); } else { render(); }
+}
+function primary() {
+  if (!root) return;
+  var draft = state.drafts[state.index];
+  if (!answered(draft)) return;
+  if (state.index < state.qs.length - 1) { state.index += 1; render(); return; }
+  submit();
+}
+function submit() {
+  state.submissions.push(state.drafts.map(function (d) { return { selected: d.selected.slice(), custom: d.custom }; }));
+  state.submitted += 1;
+  if (root && root.parentNode) root.parentNode.removeChild(root);
+  root = null;
+}
+function sleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+function option(name) { return root && root.querySelector('button[aria-label="' + name + '"]'); }
+function clickOption(name) { var b = option(name); if (!b) throw new Error("missing option " + name); b.click(); }
+window.addEventListener("load", async function () {
+  var mod = window.__row.factory(function (id) { throw new Error("no module: " + id); });
+  mod.apply({});
+  var results = [];
+  function check(name, condition, extra) { results.push((condition ? "PASS " : "FAIL ") + name + (extra === undefined ? "" : " :: " + JSON.stringify(extra))); }
+  try {
+    build([{ title: "唯一单选题", options: [{ label: "推荐项 (Recommended)" }, { label: "另一个选项" }] }], "flow-1");
+    await sleep(400);
+    check("recommended preselected without submitting", state.submitted === 0 && option("推荐项").getAttribute("aria-checked") === "true", { submitted: state.submitted });
+    clickOption("另一个选项");
+    await sleep(350);
+    check("final single-select submits after click", state.submitted === 1 && state.submissions[0][0].selected[0] === "另一个选项", { submitted: state.submitted, submissions: state.submissions });
+
+    build([{ title: "第一题", options: [{ label: "A1" }, { label: "A2" }] }, { title: "第二题", options: [{ label: "B1" }, { label: "B2" }] }], "flow-2");
+    await sleep(250);
+    clickOption("A1");
+    await sleep(300);
+    check("first single-select advances without extra submit", state.index === 1 && state.submitted === 0, { index: state.index, submitted: state.submitted });
+    clickOption("B2");
+    await sleep(350);
+    check("final single-select of a batch submits", state.submitted === 1 && state.index === 1, { submitted: state.submitted, submissions: state.submissions });
+
+    build([{ title: "第一题", options: [{ label: "A1" }, { label: "A2" }] }, { title: "第二题", options: [{ label: "B1" }, { label: "B2" }] }], "flow-3");
+    await sleep(250);
+    var ta1 = root.querySelector("textarea");
+    ta1.value = "我的自定义答案一";
+    ta1.dispatchEvent(new Event("input", { bubbles: true }));
+    ta1.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    check("custom + Enter advances to next question", state.index === 1 && state.submitted === 0, { index: state.index });
+    await sleep(250);
+    var ta2 = root.querySelector("textarea");
+    ta2.value = "我的自定义答案二";
+    ta2.dispatchEvent(new Event("input", { bubbles: true }));
+    ta2.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    await sleep(300);
+    check("custom + Enter on final question submits", state.submitted === 1 && state.submissions[0][1].custom === "我的自定义答案二", { submitted: state.submitted, submissions: state.submissions });
+
+    build([{ title: "多选题", multiSelect: true, options: [{ label: "M1 (Recommended)" }, { label: "M2" }] }], "flow-4");
+    await sleep(200);
+    check("multi-select recommended preselected", option("M1").getAttribute("aria-checked") === "true", null);
+    clickOption("M2");
+    await sleep(350);
+    check("multi-select does not auto-submit", state.submitted === 0, { submitted: state.submitted });
+
+    build([{ title: "键盘单选", options: [{ label: "K1" }, { label: "K2" }] }], "flow-5");
+    await sleep(200);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "2", bubbles: true, cancelable: true }));
+    await sleep(350);
+    check("digit shortcut selects and submits final single-select", state.submitted === 1 && state.submissions[0][0].selected[0] === "K2", { submitted: state.submitted, submissions: state.submissions });
+
+    window.dshQuestion.configure({ autoSubmitSingle: false });
+    build([{ title: "关闭自动提交", options: [{ label: "X1" }, { label: "X2" }] }], "flow-6");
+    await sleep(200);
+    clickOption("X2");
+    await sleep(350);
+    check("autoSubmitSingle=false leaves final selection unsubmitted", state.submitted === 0, { submitted: state.submitted });
+    window.dshQuestion.configure({ autoSubmitSingle: true });
+
+    document.getElementById("result").textContent = "RESULT=" + JSON.stringify({ results: results, allPass: results.every(function (r) { return r.indexOf("PASS ") === 0; }) });
+  } catch (error) {
+    document.getElementById("result").textContent = "RESULT=" + JSON.stringify({ error: String(error && error.stack || error), results: results });
+  }
+});
+</script></body></html>

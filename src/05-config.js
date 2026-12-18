@@ -13,7 +13,8 @@
       motion: true,
       language: "auto",
       touchDetails: true,
-      navigator: true
+      navigator: true,
+      autoSubmitSingle: true
     };
 
     var PREFIX = {
@@ -53,6 +54,7 @@
       if (typeof raw.motion === "boolean") cfg.motion = raw.motion;
       if (typeof raw.touchDetails === "boolean") cfg.touchDetails = raw.touchDetails;
       if (typeof raw.navigator === "boolean") cfg.navigator = raw.navigator;
+      if (typeof raw.autoSubmitSingle === "boolean") cfg.autoSubmitSingle = raw.autoSubmitSingle;
       if (typeof raw.language === "string") {
         var lang = raw.language === "auto" ? "auto" : normalizeLanguage(raw.language);
         if (lang) cfg.language = lang;

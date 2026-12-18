@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+- **单选题选中即提交**：唯一或最后一个单选题选中选项后，插件自动点击主按钮（提交）；多题时的非末题仍由 DSH 原生在选择或「其他」回车后跳到下一题。多选题不自动提交，默认推荐项也不会在卡片出现时自动提交。
+- **配置项 `autoSubmitSingle`**（默认 `true`）：单题自动提交可关闭；提交时写入诊断日志。
+- 浏览器行为校验脚本 `dev/preview-flow.html`（10 项场景）：推荐项预选不触发提交、单选末题点击提交、多题单选自动进入下一题、其他输入回车跳题/提交、多选不自动提交、数字键选择并提交、开关可关闭。
+- DSH `0.3.0-rc.4` 兼容性核对（11 个 DOM 钩子）。
+
+### Notes
+- 推荐项不是插件生成的：DSH 的 `ask_user_question` 工具要求提问方把推荐选项放第一位并追加 `(Recommended)`；DSH `0.3.0-rc.4` 已原生显示「推荐」徽标并把推荐项放入初始草稿。插件保留该状态，不覆盖、也不凭空猜测推荐。
+- 多题单选在选中选项后自动跳下一题、在「其他」中输入并回车后跳下一题（末题提交），是 DSH 0.3.0-rc.4 的原生行为，插件不会重复跳题。
+
 ## [0.2.1] - 2026-12-15
 
 ### 适配 DeepSeek Harness 0.3
@@ -57,7 +69,8 @@
 
 - 首个版本：选项只显示重点、悬停查看详情、自定义「其他」答案、键盘快捷键、单选圆钮与多选方框。
 
-[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/1234ab484/dsh-question/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/1234ab484/dsh-question/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/1234ab484/dsh-question/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/1234ab484/dsh-question/compare/v0.1.2...v0.1.3

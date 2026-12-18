@@ -85,6 +85,13 @@ test("DSH 0.3 option rows hide the native expand toggle and preserve native aria
   );
 });
 
+test("final single-select answers can auto-submit and the switch is configurable", () => {
+  assert.ok(bundle.includes("autoSubmitSingle"), "autoSubmitSingle config is shipped");
+  assert.ok(bundle.includes("scheduleAutoSubmit"), "radio click schedules the follow-up submit");
+  assert.ok(bundle.includes('button[role="radio"][aria-checked="true"]'), "an actual checked radio is required");
+  assert.ok(bundle.includes("auto-submit single-select"), "diagnostic entry for auto-submit");
+});
+
 test("manifest declares the DSH ranges this release was checked against", () => {
   assert.match(pkg.engines.dsh || "", /\^0\.3\.0-rc\.2/);
   assert.match(pkg.engines.dsh || "", /\^0\.2\.2-rc\.3/);

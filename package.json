@@ -1,7 +1,7 @@
 {
   "name": "dsh-question",
-  "version": "0.2.1",
-  "description": "Ask-and-wait question cards for DeepSeek Harness: key-point options, hover or tap details, free-form answers, keyboard shortcuts, multi-question navigator, configurable, zh/en/ja/ko.",
+  "version": "0.3.0",
+  "description": "Ask-and-wait question cards for DeepSeek Harness: key-point options, hover or tap details, free-form answers, auto-submit single-select, keyboard shortcuts, multi-question navigator, configurable, zh/en/ja/ko.",
   "keywords": [
     "dsh",
     "dsh-plugin",

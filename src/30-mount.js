@@ -23,6 +23,8 @@
       var suppressClick = false;
       var describedButton = null;
       var describedPrev = null;
+      var autoSubmitTimer = 0;
+      var autoSubmitSeq = 0;
       var checkedCards = typeof WeakSet === "function" ? new WeakSet() : null;
       var nav = null;
 
@@ -229,6 +231,45 @@
         clearLongPress();
       }
 
+      function cancelAutoSubmit() {
+        autoSubmitSeq += 1;
+        if (autoSubmitTimer !== 0) {
+          window.clearTimeout(autoSubmitTimer);
+          autoSubmitTimer = 0;
+        }
+      }
+
+      /**
+       * On a final / single-question single-select card, DSH records the radio choice
+       * but still expects the footer action. Submit it right after the user chooses.
+       * Non-final questions already advance natively (and the progress label changes);
+       * multi-select must stay open for more choices.
+       */
+      function scheduleAutoSubmit(button) {
+        if (!cfg.autoSubmitSingle) return;
+        if (button.getAttribute("role") !== "radio" || button.disabled) return;
+        var card = visibleQuestionCard();
+        if (card === null || !card.contains(button)) return;
+        var before = questionProgressOf(card);
+        if (before.total > 1 && before.index < before.total) return;
+        var seq = autoSubmitSeq + 1;
+        autoSubmitSeq = seq;
+        if (autoSubmitTimer !== 0) window.clearTimeout(autoSubmitTimer);
+        autoSubmitTimer = window.setTimeout(function () {
+          autoSubmitTimer = 0;
+          if (disposed || seq !== autoSubmitSeq || !cfg.autoSubmitSingle) return;
+          var current = visibleQuestionCard();
+          if (current !== card || !card.isConnected) return;
+          var after = questionProgressOf(card);
+          if (after.index !== before.index) return;
+          if (card.querySelector('button[role="radio"][aria-checked="true"]') === null) return;
+          var primary = primaryActionOf(card);
+          if (primary === null || primary.disabled) return;
+          diag("info", "auto-submit single-select", { question: after.index, total: after.total });
+          primary.click();
+        }, 90);
+      }
+
       function onClick(event) {
         if (suppressClick) {
           suppressClick = false;
@@ -236,7 +277,11 @@
           event.stopPropagation();
           return;
         }
-        if (visible && closestOption(event.target) !== null) cancel();
+        var option = closestOption(event.target);
+        if (option !== null) {
+          if (visible) cancel();
+          scheduleAutoSubmit(option);
+        }
       }
 
       function onEscape(event) {
@@ -450,6 +495,7 @@
         if (disposed) return;
         disposed = true;
         cancel();
+        cancelAutoSubmit();
         for (var i = disposers.length - 1; i >= 0; i -= 1) {
           try {
             disposers[i]();

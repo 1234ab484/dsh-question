@@ -19,8 +19,10 @@ A "questions you can actually answer" layer for DeepSeek Harness: **options show
 - **Full keyboard support**: `1`–`9` select, `Enter` submits, `←`/`→`/`PageUp`/`PageDown` switch questions, `Esc` closes.
 - **Circular radios, native checkboxes**: 26px round control for single-select, native squares for multi-select.
 - **Multi-question navigator**: a `‹ 2 / 3 ›` pill at the card's top-right corner for multi-question batches.
+- **Single-select auto-submit**: for the only/last single-select question, choosing an option triggers the card's primary action (Submit). In a multi-question batch DSH already advances on an option or Enter in "Other"; multi-select stays open. Disable with `autoSubmitSingle`.
+- **Recommendations come from the asker**: DSH's ask tool asks the model to put the recommended option first with `(Recommended)`; DSH 0.3.0-rc.4 shows the "Recommended" badge and preselects it in the draft. The plugin neither invents nor overrides a recommendation.
 - **i18n**: zh / en / ja / ko / zh-Hant prefixes follow `<html lang>` automatically.
-- **Configurable**: 8 options for ellipsis lines, tooltip delay/width, numbers, motion, language, touch details, navigator.
+- **Configurable**: 9 options for ellipsis lines, tooltip delay/width, numbers, motion, language, touch details, navigator, single-select auto-submit.
 - **Accessible**: `role="tooltip"` + `aria-describedby`, keyboard reachable, honors `prefers-reduced-motion`.
 - **Non-invasive**: CSS + event delegation only; nothing is inserted into the React tree, so selection, paging, and re-renders keep working. If DSH changes its DOM, the plugin logs a diagnostic and degrades to the native card.
 
@@ -32,7 +34,7 @@ A "questions you can actually answer" layer for DeepSeek Harness: **options show
 
 ## Requirements
 
-- DeepSeek Harness `0.2.x` / `0.3.x` (DOM verified on `0.2.1-rc.3`, `0.2.2-rc.3`, and `0.3.0-rc.2`)
+- DeepSeek Harness `0.2.x` / `0.3.x` (DOM verified on `0.2.1-rc.3`, `0.2.2-rc.3`, `0.3.0-rc.2`, and `0.3.0-rc.4`)
 - Node.js `>= 20` for installing the plugin
 
 ## Install
@@ -53,7 +55,7 @@ dsh plugin --profile <profile> add link:/path/to/dsh-question
 
 ## Configuration
 
-All 8 options have defaults — **zero config works**:
+All 9 options have defaults — **zero config works**:
 
 | Option | Default | Description |
 | --- | --- | --- |
@@ -65,6 +67,7 @@ All 8 options have defaults — **zero config works**:
 | `language` | `"auto"` | `auto` / `zh` / `en` / `ja` / `ko` |
 | `touchDetails` | `true` | Long-press / ⓘ opens the bottom sheet on touch |
 | `navigator` | `true` | Show the multi-question navigator |
+| `autoSubmitSingle` | `true` | Submit after choosing the only/last single-select option |
 
 Three ways to configure:
 
