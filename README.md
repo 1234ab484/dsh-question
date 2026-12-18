@@ -1,5 +1,8 @@
 # dsh-question
 
+> [!WARNING]
+> **维护状态提示**：DSH 官方至少自 **0.2.1-rc.3** 起，提问卡片就已原生支持「推荐项默认选中」「多题中单选选中后自动跳下一题」「在『其他』中输入后回车继续」等能力，**0.3.x 又加入了说明内联展开**。本插件只补充这些之外的体验（紧凑展示、悬停/触屏详情、键盘快捷键、多题导航浮层、末题单选选中即提交等），**可能停止维护**。如果官方卡片的交互已经满足需求，可以直接使用原生卡片，无需安装本插件。
+
 [![npm](https://img.shields.io/npm/v/dsh-question?color=4f7cff)](https://www.npmjs.com/package/dsh-question)
 [![downloads](https://img.shields.io/npm/dm/dsh-question?color=4f7cff)](https://www.npmjs.com/package/dsh-question)
 [![license](https://img.shields.io/badge/license-MIT-4f7cff)](LICENSE)
@@ -19,8 +22,7 @@
 - **键盘全程可用**：`1`–`9` 选择、`Enter` 提交、`←`/`→`/`PageUp`/`PageDown` 切题、`Esc` 收起。
 - **单选圆钮 / 多选方框**：单选 26px 圆形控件，多选保留原生方框。
 - **多题导航**：一批多题时，卡片右上角出现「‹ 2 / 3 ›」浮层，可以直接点着切题。
-- **单选自动提交**：唯一或最后一个单选题，选中选项后自动触发卡片主按钮（提交）；多题中的单选题仍由 DSH 在选择或「其他」回车后跳到下一题，多选题不会自动提交。可用 `autoSubmitSingle` 关闭。
-- **推荐项由提问方给出**：DSH 的提问工具约定把推荐选项放第一位并标注 `(Recommended)`；DSH 0.3.0-rc.4 会显示「推荐」徽标并把它放进初始草稿。插件不猜测或覆盖推荐，只保留 DSH 的推荐状态。
+- **单选自动提交**：唯一或最后一个单选题，选中选项后自动触发卡片主按钮（提交）；非末题由 DSH 原生进入下一题，多选题不会自动提交。可用 `autoSubmitSingle` 关闭。
 - **多语言**：中文、英文、日语、韩语、繁体中文前缀自动跟随 `<html lang>`，无需改配置。
 - **可配置**：省略行数、浮层延迟/宽度、是否保留序号、动效、语言、触屏详情、导航浮层、单选自动提交，共 9 项。
 - **无障碍**：浮层 `role="tooltip"` + `aria-describedby`、键盘可达、尊重 `prefers-reduced-motion`。

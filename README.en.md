@@ -1,5 +1,8 @@
 # dsh-question
 
+> [!WARNING]
+> **Maintenance notice**: At least since **DSH 0.2.1-rc.3**, the official question card has natively supported recommended-option preselection, single-select auto-advance between questions, and Enter-to-continue in "Other"; **0.3.x also added inline description expansion**. This plugin only adds extras on top (compact presentation, hover/touch details, keyboard shortcuts, a multi-question navigator, and final single-select auto-submit), and it **may be discontinued**. If the native card already fits your workflow, you can use it without this plugin.
+
 [![npm](https://img.shields.io/npm/v/dsh-question?color=4f7cff)](https://www.npmjs.com/package/dsh-question)
 [![downloads](https://img.shields.io/npm/dm/dsh-question?color=4f7cff)](https://www.npmjs.com/package/dsh-question)
 [![license](https://img.shields.io/badge/license-MIT-4f7cff)](LICENSE)
@@ -19,8 +22,7 @@ A "questions you can actually answer" layer for DeepSeek Harness: **options show
 - **Full keyboard support**: `1`–`9` select, `Enter` submits, `←`/`→`/`PageUp`/`PageDown` switch questions, `Esc` closes.
 - **Circular radios, native checkboxes**: 26px round control for single-select, native squares for multi-select.
 - **Multi-question navigator**: a `‹ 2 / 3 ›` pill at the card's top-right corner for multi-question batches.
-- **Single-select auto-submit**: for the only/last single-select question, choosing an option triggers the card's primary action (Submit). In a multi-question batch DSH already advances on an option or Enter in "Other"; multi-select stays open. Disable with `autoSubmitSingle`.
-- **Recommendations come from the asker**: DSH's ask tool asks the model to put the recommended option first with `(Recommended)`; DSH 0.3.0-rc.4 shows the "Recommended" badge and preselects it in the draft. The plugin neither invents nor overrides a recommendation.
+- **Single-select auto-submit**: for the only/last single-select question, choosing an option triggers the card's primary action (Submit). Non-final single-select questions advance via DSH natively; multi-select stays open. Disable with `autoSubmitSingle`.
 - **i18n**: zh / en / ja / ko / zh-Hant prefixes follow `<html lang>` automatically.
 - **Configurable**: 9 options for ellipsis lines, tooltip delay/width, numbers, motion, language, touch details, navigator, single-select auto-submit.
 - **Accessible**: `role="tooltip"` + `aria-describedby`, keyboard reachable, honors `prefers-reduced-motion`.
