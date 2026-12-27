@@ -95,6 +95,7 @@ test("final single-select answers can auto-submit and the switch is configurable
 test("manifest declares the DSH ranges this release was checked against", () => {
   assert.match(pkg.engines.dsh || "", /\^0\.3\.0-rc\.2/);
   assert.match(pkg.engines.dsh || "", /\^0\.2\.2-rc\.3/);
+  assert.match(pkg.engines.dsh || "", /\^0\.4\.0-rc\.1/);
 });
 
 test("every DSH DOM hook the plugin relies on is still referenced", () => {

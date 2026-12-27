@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-27
+
+### Compatibility
+- 适配 DeepSeek Harness `0.4.0-rc.1`：`engines.dsh` 增加 `^0.4.0-rc.1`，修复升级后插件被 `incompatible-version` 拒绝的问题。
+- 核对 0.4.0-rc.1 的提问卡片源码与 0.3.0-rc.4 的差异：`QuestionComposer` 仅注释变化，DOM 钩子与交互逻辑不变；本插件不涉及 `ctx.agents`、`std:timer`、client 命令等 0.4 迁移项。
+- DOM 兼容检查通过（`0.4.0-rc.1`，11 个钩子）；测试夹具新增 `0.4.0-rc.1`。
+
 ## [0.3.1] - 2026-12-18
 
 ### Documentation
@@ -77,7 +84,8 @@
 
 - 首个版本：选项只显示重点、悬停查看详情、自定义「其他」答案、键盘快捷键、单选圆钮与多选方框。
 
-[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/1234ab484/dsh-question/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/1234ab484/dsh-question/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/1234ab484/dsh-question/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/1234ab484/dsh-question/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/1234ab484/dsh-question/compare/v0.2.0...v0.2.1

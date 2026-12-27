@@ -36,7 +36,7 @@ A "questions you can actually answer" layer for DeepSeek Harness: **options show
 
 ## Requirements
 
-- DeepSeek Harness `0.2.x` / `0.3.x` (DOM verified on `0.2.1-rc.3`, `0.2.2-rc.3`, `0.3.0-rc.2`, and `0.3.0-rc.4`)
+- DeepSeek Harness `0.2.x` / `0.3.x` / `0.4.x` (DOM verified on `0.2.1-rc.3`, `0.2.2-rc.3`, `0.3.0-rc.2`, `0.3.0-rc.4`, and `0.4.0-rc.1`)
 - Node.js `>= 20` for installing the plugin
 
 ## Install

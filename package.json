@@ -1,6 +1,6 @@
 {
   "name": "dsh-question",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Ask-and-wait question cards for DeepSeek Harness: key-point options, hover or tap details, free-form answers, auto-submit single-select, keyboard shortcuts, multi-question navigator, configurable, zh/en/ja/ko.",
   "keywords": [
     "dsh",
@@ -49,7 +49,7 @@
   },
   "engines": {
     "node": ">=20",
-    "dsh": "^0.2.1-rc.3 || ^0.2.2-rc.3 || ^0.3.0-rc.2"
+    "dsh": "^0.2.1-rc.3 || ^0.2.2-rc.3 || ^0.3.0-rc.2 || ^0.4.0-rc.1"
   },
   "author": "1234ab484",
   "license": "MIT",
